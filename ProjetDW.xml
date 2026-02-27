@@ -1,0 +1,116 @@
+<Schema name="ProjetDW_ROUAS_MADOUR">
+
+
+  <Dimension type="TimeDimension" name="Time">
+    <Hierarchy hasAll="false" primaryKey="time_id">
+      <Table name="time_by_day"/>
+      <Level name="Year" column="the_year" type="Numeric" uniqueMembers="true" levelType="TimeYears" hideMemberIf="Never"/>
+      <Level name="Quarter" column="quarter" type="String" uniqueMembers="false" levelType="TimeQuarters" hideMemberIf="Never"/>
+      <Level name="Month" column="month_of_year" type="String" uniqueMembers="false" levelType="TimeMonths" hideMemberIf="Never"/>
+    </Hierarchy>
+
+    <Hierarchy name="Weekly" hasAll="true" primaryKey="time_id">
+      <Table name="time_by_day"/>
+      <Level name="Year" column="the_year" type="Numeric" uniqueMembers="true" levelType="TimeYears" hideMemberIf="Never"/>
+      <Level name="Week" column="week_of_year" type="Numeric" uniqueMembers="false" levelType="TimeWeeks" hideMemberIf="Never"/>
+      <Level name="Day" column="day_of_month" type="Numeric" uniqueMembers="false" levelType="TimeDays" hideMemberIf="Never"/>
+    </Hierarchy>
+  </Dimension>
+
+
+  <Dimension type="StandardDimension" name="Product">
+    <Hierarchy hasAll="true" primaryKey="product_id" primaryKeyTable="product">
+      <Join leftKey="product_class_id" rightKey="product_class_id">
+        <Table name="product"/>
+        <Table name="product_class"/>
+      </Join>
+      <Level name="Product Family" table="product_class" column="product_family" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never"/>
+      <Level name="Product Department" table="product_class" column="product_department" type="String" uniqueMembers="false" levelType="Regular" hideMemberIf="Never"/>
+      <Level name="Product Category" table="product_class" column="product_category" type="String" uniqueMembers="false" levelType="Regular" hideMemberIf="Never"/>
+      <Level name="Product Subcategory" table="product_class" column="product_subcategory" type="String" uniqueMembers="false" levelType="Regular" hideMemberIf="Never"/>
+      <Level name="Brand Name" table="product" column="brand_name" type="String" uniqueMembers="false" levelType="Regular" hideMemberIf="Never"/>
+      <Level name="Product Name" table="product" column="product_name" type="String" uniqueMembers="false" levelType="Regular" hideMemberIf="Never"/>
+    </Hierarchy>
+  </Dimension>
+
+
+  <Dimension type="StandardDimension" name="Store">
+    <Hierarchy hasAll="true" primaryKey="store_id">
+      <Table name="store"/>
+      <Level name="Store Country" column="store_country" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never"/>
+      <Level name="Store State" column="store_state" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never"/>
+      <Level name="Story City" column="store_city" type="String" uniqueMembers="false" levelType="Regular" hideMemberIf="Never"/>
+      <Level name="Store Name" column="store_name" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+        <Property name="Store Type" column="store_type" type="String"/>
+        <Property name="Store Manager" column="store_manager" type="String"/>
+        <Property name="Store Sqft" column="store_sqft" type="Numeric"/>
+        <Property name="Grocery Sqft" column="grocery_sqft" type="Numeric"/>
+        <Property name="Frozen Sqft" column="frozen_sqft" type="Numeric"/>
+        <Property name="Meat Sqft" column="meat_sqft" type="Numeric"/>
+        <Property name="Has Coffee Bar" column="coffee_bar" type="Boolean"/>
+        <Property name="Street Address" column="store_street_address" type="String"/>
+      </Level>
+    </Hierarchy>
+  </Dimension>
+
+  <!-- Cube principal -->
+  <Cube name="projetDW" cache="true" enabled="true">
+    <Table name="sales_fact_projetDW"/>
+
+
+    <DimensionUsage source="Store" name="Store" foreignKey="store_id"/>
+    <DimensionUsage source="Time" name="Time" foreignKey="time_id"/>
+    <DimensionUsage source="Product" name="Product" foreignKey="product_id"/>
+
+
+    <Dimension type="StandardDimension" foreignKey="customer_id" name="Customers">
+      <Hierarchy hasAll="true" allMemberName="All Customers" primaryKey="customer_id">
+        <Table name="customer"/>
+        <Level name="Country" column="country" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never"/>
+        <Level name="State Province" column="state_province" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never"/>
+        <Level name="City" column="city" type="String" uniqueMembers="false" levelType="Regular" hideMemberIf="Never"/>
+        <Level name="Name" column="customer_id" type="Numeric" uniqueMembers="true" levelType="Regular" hideMemberIf="Never">
+          <Property name="Gender" column="gender" type="String"/>
+          <Property name="Marital Status" column="marital_status" type="String"/>
+          <Property name="Education" column="education" type="String"/>
+          <Property name="Yearly Income" column="yearly_income" type="String"/>
+        </Level>
+      </Hierarchy>
+    </Dimension>
+
+
+    <Dimension type="StandardDimension" foreignKey="customer_id" name="Yearly Income">
+      <Hierarchy hasAll="true" primaryKey="customer_id">
+        <Table name="customer"/>
+        <Level name="Yearly Income" column="yearly_income" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension type="StandardDimension" foreignKey="customer_id" name="Education">
+      <Hierarchy hasAll="true" primaryKey="customer_id">
+        <Table name="customer"/>
+        <Level name="Education" column="education" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension type="StandardDimension" foreignKey="customer_id" name="Occupation">
+      <Hierarchy hasAll="true" primaryKey="customer_id">
+        <Table name="customer"/>
+        <Level name="Occupation" column="occupation" type="String" uniqueMembers="true" levelType="Regular" hideMemberIf="Never"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension type="StandardDimension" foreignKey="customer_id" name="Number_children_at_home">
+      <Hierarchy hasAll="true" primaryKey="customer_id">
+        <Table name="customer"/>
+        <Level name="Number_children_at_home" column="num_children_at_home" type="Numeric" uniqueMembers="true" levelType="Regular" hideMemberIf="Never"/>
+      </Hierarchy>
+    </Dimension>
+
+
+    <Measure name="Unit sales" column="unit_sales" formatString="Standard" aggregator="sum" visible="false"/>
+    <Measure name="Store Cost" column="store_cost" formatString="#,###.00" aggregator="sum" visible="false"/>
+    <Measure name="Store Sales" column="store_sales" formatString="#,###.00" aggregator="sum" visible="true"/>
+  </Cube>
+</Schema>
+
